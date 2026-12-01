@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.auth import router as auth_router
 from app.api.applications import router as applications_router
 from app.api.deployments import router as deployments_router
+from app.api.health_checks import router as health_check_router
 from app.core.config import settings
 from app.utils.logging import setup_logging
 from app.db import models
@@ -43,7 +44,7 @@ app.add_middleware(
 app.include_router(auth_router, prefix=settings.API_PREFIX)
 app.include_router(applications_router, prefix=settings.API_PREFIX)
 app.include_router(deployments_router, prefix=settings.API_PREFIX)
-
+app.include_router(health_check_router,prefix=settings.API_PREFIX)
 
 @app.get("/health", tags=["Health"])
 async def health():
