@@ -30,7 +30,8 @@ async def deploy(
     app = await get_app(app_id=app_id,db=db,current_user=current_user)
     logging.info("got the application")
     deployment = await deployment_get_app_none(app_id=app_id,db=db,current_user=current_user)
-    if deployment is None:
+    is_new_deployment = deployment is None
+    if is_new_deployment:
         logging.info("deployment not found")
         deployment = Deployment(
         application_id=app_id,
@@ -40,10 +41,16 @@ async def deploy(
         await db.commit()
         await db.refresh(deployment)
     else:
-        deployment.status = DeploymentStatus.QUEUED
-        deployment.container_id = None
-        deployment.container_name = None
-        deployment.deployment_url = None
+        previous_state = {
+        "status": deployment.status,
+        "container_id": deployment.container_id,
+        "container_name": deployment.container_name,
+        "deployment_url": deployment.deployment_url,
+        }
+    deployment.status = DeploymentStatus.QUEUED
+    deployment.container_id = None
+    deployment.container_name = None
+    deployment.deployment_url = None
     await db.commit()
     await db.refresh(deployment) 
     logging.info("commited to the db")  
@@ -63,6 +70,14 @@ async def deploy(
         logging.info(f"Deploy job: {job}")
     except Exception:
         logging.exception(Exception)
+        if is_new_deployment:
+            await db.delete(deployment)
+        else:
+            deployment.status = previous_state["status"]
+            deployment.container_id = previous_state["container_id"]
+            deployment.container_name = previous_state["container_name"]
+            deployment.deployment_url = previous_state["deployment_url"]
+        db.commit()
         raise HTTPException(
             status_code=503,
             detail="Unable to queue deployment task.",

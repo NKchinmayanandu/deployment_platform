@@ -11,7 +11,7 @@ from app.api.health_checks import router as health_check_router
 from app.core.config import settings
 from app.utils.logging import setup_logging
 from app.db import models
-
+from app.cache.redis_client import redis_client
 from arq.connections import RedisSettings, create_pool
 
 @asynccontextmanager
@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI):
     yield
 
     await app.state.arq_pool.aclose()
-
+    await redis_client.aclose()
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
