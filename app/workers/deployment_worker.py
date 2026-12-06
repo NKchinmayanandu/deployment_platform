@@ -13,7 +13,7 @@ import logging
 from sqlalchemy.orm import configure_mappers
 
 import app.models.environment_var
-
+from app.cache.monitor_registery import remove_container_monitoring
 configure_mappers()
 
 
@@ -42,7 +42,14 @@ async def _stop(deployment_id: int, container_name: str) -> None:
                 status=DeploymentStatus.FAILED,
                 db=db,
             )
-
+    if stopped:
+        try:
+            await remove_container_monitoring(deployment_id)
+        except Exception:
+            logging.exception(
+                "Failed to remove deployment %s from monitoring registry",
+                deployment_id,
+            )
 
 async def _restart(deployment_id: int, container_name: str) -> None:
     async with AsyncSessionLocal() as db:
