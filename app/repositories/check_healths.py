@@ -49,3 +49,19 @@ async def fetch_health_history(deployment_id:int,current_user:User,db:AsyncSessi
     result = await db.execute(statement)
     health_records = result.scalars().all()
     return health_records
+
+async def create_health_check(
+    deployment_id: int,
+    status: str,
+    db: AsyncSession,
+):
+    health_check = HealthCheck(
+        deployment_id=deployment_id,
+        status=status,
+    )
+
+    db.add(health_check)
+    await db.commit()
+    await db.refresh(health_check)
+
+    return health_check

@@ -22,6 +22,8 @@ from app.db.base import Base
 class HealthStatus(str, enum.Enum):
     HEALTHY = "HEALTHY"
     UNHEALTHY = "UNHEALTHY"
+    STARTING = "STARTING"
+    NOT_CONFIGURED = "NOT_CONFIGURED"
     UNKNOWN = "UNKNOWN"
 
 
