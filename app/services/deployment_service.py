@@ -96,6 +96,7 @@ async def start_container(container_name: str) -> tuple[bool, str]:
     except Exception as e:
         logging.exception(f"Failed to start {container_name}: {e}")
         raise
+    
 
 
 async def remove_container(container_name: str) -> tuple[bool, str]:

@@ -21,8 +21,7 @@ async def add_container_monitoring(
     )
 
 async def remove_container_monitoring(
-        deployment_id : int,
-        container_id: str
+        deployment_id : int
 ):
     await redis_client.hdel(
         CONTAINER_MONITORING_KEY,

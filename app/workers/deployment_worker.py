@@ -14,6 +14,8 @@ from sqlalchemy.orm import configure_mappers
 
 import app.models.environment_var
 from app.cache.monitor_registery import remove_container_monitoring
+from app.repositories.get_deployment import deployment_get
+from app.cache.monitor_registery import add_container_monitoring
 configure_mappers()
 
 
@@ -107,7 +109,8 @@ async def restart_container_task(ctx: dict, deployment_id: int, container_name: 
 async def _start(deployment_id: int, container_name: str) -> None:
     async with AsyncSessionLocal() as db:
         ok, reason = await start_container(container_name)
-
+        deployment = await deployment_get(deployment_id=deployment_id,db=db)
+        container_id = deployment.container_id
         if reason == "already_running":
             logging.info(f"Container {container_name} already running, skipping start.")
             await update_db_status(
@@ -127,7 +130,16 @@ async def _start(deployment_id: int, container_name: str) -> None:
                 status=DeploymentStatus.FAILED,
                 db=db,
             )
-
+    if (reason == "already_running" or ok) and container_id:
+        try:
+            await add_container_monitoring(deployment_id=deployment_id,container_id=container_id)
+        except Exception as e:
+            logging.exception(
+                "Redis monitoring registry registration failed for deployment %s: %s",
+                deployment_id,
+                e,
+            )
+        
 
 async def _remove(deployment_id: int, container_name: str) -> None:
     async with AsyncSessionLocal() as db:
@@ -138,6 +150,16 @@ async def _remove(deployment_id: int, container_name: str) -> None:
                 status=DeploymentStatus.REMOVED,
                 db=db,
             )
+         
+    if reason in ("removed", "not_found"):
+        try:
+            await remove_container_monitoring(deployment_id=deployment_id)
+        except Exception as e:
+            logging.exception(
+                "Failed to remove deployment %s from monitoring registry: %s",
+                deployment_id,e
+            )
+        
 
 
 async def start_container_task(ctx: dict, deployment_id: int, container_name: str) -> None:
