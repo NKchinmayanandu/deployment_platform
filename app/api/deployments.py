@@ -69,20 +69,32 @@ async def deploy(
         )
         logging.info(f"Deploy job: {job}")
     except Exception:
-        logging.exception(Exception)
-        if is_new_deployment:
-            await db.delete(deployment)
-        else:
-            deployment.status = previous_state["status"]
-            deployment.container_id = previous_state["container_id"]
-            deployment.container_name = previous_state["container_name"]
-            deployment.deployment_url = previous_state["deployment_url"]
-        db.commit()
+        logging.exception("Unable to enqueue deployment task")
+
+        try:
+            if is_new_deployment:
+                await db.delete(deployment)
+            else:
+                deployment.status = previous_state["status"]
+                deployment.container_id = previous_state["container_id"]
+                deployment.container_name = previous_state["container_name"]
+                deployment.deployment_url = previous_state["deployment_url"]
+            await db.commit()
+
+        except Exception:
+            await db.rollback()
+
+            logging.exception(
+                "CRITICAL: Failed to compensate deployment database state. "
+                "Manual reconciliation may be required. "
+                "deployment_id=%s",
+                deployment.id,
+            )
+
         raise HTTPException(
             status_code=503,
             detail="Unable to queue deployment task.",
         )
-
     return {"message": "deployment started"}
 
 
