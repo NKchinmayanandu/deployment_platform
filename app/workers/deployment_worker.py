@@ -56,6 +56,8 @@ async def _stop(deployment_id: int, container_name: str) -> None:
 async def _restart(deployment_id: int, container_name: str) -> None:
     async with AsyncSessionLocal() as db:
         restarted = await restart_container(container_name=container_name)
+        deployment = await deployment_get(deployment_id=deployment_get,db=db)
+        container_id = deployment.container_id
         if restarted:
             await update_db_status(
                 deployment_id=deployment_id,
@@ -67,6 +69,18 @@ async def _restart(deployment_id: int, container_name: str) -> None:
                 deployment_id=deployment_id,
                 status=DeploymentStatus.FAILED,
                 db=db,
+            )
+    if container_id:
+        try:
+            await add_container_monitoring(
+                deployment_id=deployment_id,
+                container_id=container_id,
+            )
+        except Exception as e:
+            logging.exception(
+                "Redis registration failed for deployment %s: %s",
+                deployment_id,
+                e,
             )
 
 

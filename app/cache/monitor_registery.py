@@ -27,3 +27,12 @@ async def remove_container_monitoring(
         CONTAINER_MONITORING_KEY,
         str(deployment_id)
     )
+
+
+async def get_all_container_monitoring() -> dict:
+    data = await redis_client.hgetall(CONTAINER_MONITORING_KEY)
+
+    return {
+        int(deployment_id): json.loads(metadata)
+        for deployment_id, metadata in data.items()
+    }
