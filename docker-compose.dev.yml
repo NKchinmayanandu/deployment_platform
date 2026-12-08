@@ -29,6 +29,7 @@ services:
     - "traefik.http.routers.backend-dev.rule=Host(`${DEV_API_DOMAIN}`)"
     - "traefik.http.routers.backend-dev.entrypoints=web"
     - "traefik.http.services.backend-dev.loadbalancer.server.port=8000"
+    - "traefik.http.routers.backend-dev.service=backend-dev"
 
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]

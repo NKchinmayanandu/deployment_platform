@@ -222,3 +222,5 @@ simultaneously under the same Compose project.
 docker compose -f docker-compose.yml -f docker-compose.dev.yml config
 This is especially important for labels, ports, volumes, commands, and
 networks.
+
+in monitoring i have not handle it correctly so if deployments grows so as the coroutine objects gets formed we would have to use queues to limit the number of coroutines 

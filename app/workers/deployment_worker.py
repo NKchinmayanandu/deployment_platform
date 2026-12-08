@@ -9,7 +9,8 @@ from app.services.deployment_service import (
     stop_deployed_container,
 )
 import logging
-
+import app.models
+import app.models.health_checks
 from sqlalchemy.orm import configure_mappers
 
 import app.models.environment_var
