@@ -57,6 +57,6 @@ async def get_user_deployment(
         .join(Deployment.application)
         .where(
             Deployment.id == deployment_id,
-            Application.user_id == user_id,
+            Application.owner_id == user_id,
         )
     )

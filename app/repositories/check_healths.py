@@ -6,7 +6,7 @@ from app.models.user import User
 from app.models.health_checks import HealthCheck
 from app.repositories.get_deployment import get_user_deployment
 
-async def get_latest_health(deployment_id:int,current_user:User,db:AsyncSession):
+async def fetch_latest_health(deployment_id:int,current_user:User,db:AsyncSession):
     
     deployment = await get_user_deployment(
         deployment_id,
